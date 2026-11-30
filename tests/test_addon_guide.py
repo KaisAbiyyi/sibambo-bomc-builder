@@ -29,7 +29,8 @@ class GuideTests(unittest.TestCase):
         for description in TOOLS.values():
             self.assertLessEqual(len(description), 2048)
         for path in ROOT.glob('*.md'):
-            self.assertLessEqual(path.stat().st_size, 2048 if path.stem == 'index' else 8192)
+            size = len(path.read_bytes().replace(b'\r\n', b'\n'))  # Windows checkouts may convert to CRLF
+            self.assertLessEqual(size, 2048 if path.stem == 'index' else 8192, path.name)
         self.assertTrue(read_guide()['ok'])
         self.assertEqual(read_guide('../REMOTE-CONSTRUCTION-GUIDE')['error']['code'], 'NOT_FOUND')
 
