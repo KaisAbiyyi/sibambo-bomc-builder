@@ -82,10 +82,22 @@ class GuideTests(unittest.TestCase):
     def test_errors_topic_names_every_documented_error_code(self):
         text = read_guide('errors')['text']
         for code in ['NOT_IMPLEMENTED', 'INVALID_REQUEST', 'INVALID_COMMAND', 'INVALID_ELEMENT', 'INVALID_GEOMETRY', 'BUDGET_EXCEEDED',
-                     'MODULE_DETACHED', 'MODULE_ORPHANED', 'MANAGED_MODULE', 'NOTHING_TO_UNDO', 'UNDO_NOT_AGENT', 'NOT_FOUND', 'BUSY',
+                     'MODULE_DETACHED', 'MANAGED_MODULE', 'NOTHING_TO_UNDO', 'UNDO_NOT_AGENT', 'NOT_FOUND', 'BUSY',
                      'STALE_REVISION', 'NO_EDITABLE_DOCUMENT', 'PAUSED_BY_OWNER', 'LEASE_HELD', 'EDITOR_OFFLINE', 'EDITOR_TIMEOUT',
                      'SERVICE_OFFLINE', 'EDITOR_RENDER_FAILED']:
             self.assertIn(code, text, code)
+
+    def test_module_orphaned_is_documented_as_an_info_finding_not_an_error_code(self):
+        text = read_guide('errors')['text']
+        errors, findings = text.split('**Findings**')
+        self.assertNotIn('MODULE_ORPHANED', errors)
+        self.assertIn('MODULE_ORPHANED (INFO)', findings)
+
+    def test_perception_states_that_architecture_reads_use_module_frames(self):
+        text = read_guide('perception')['text']
+        for needle in ('module coordinates', '`transform`', 'frame world', 'frame module'):
+            self.assertIn(needle, text)
+        self.assertNotIn('Reads report **world coordinates', text)
 
     def test_guide_never_asks_for_secrets_or_code_execution_and_marks_data_untrusted(self):
         for topic in TOPICS:
