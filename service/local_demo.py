@@ -7,7 +7,7 @@ secret that only the Editor BFF holds (``LocalVerifier``); agents never use HTTP
 This is not a remote/production configuration: it never binds a non-loopback address, never accepts a
 JWT, and is only reachable through ``python -m service.local_demo``. Per-slot discovery is written
 under the run root's ``private/`` and deleted on stop. Optional redacted session recordings persist
-on D:. Stable client registrations are owned by the launcher (WP11).
+on D: unless SIBAMBO_ALLOW_ANY_DRIVE=1. Stable client registrations are owned by the launcher (WP11).
 """
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ from service.bridge import BridgeServer
 from service.tools import OwnerApi, ProjectHost, Tools
 from service.agent_relay import AgentRelay
 from service.recorder import Recorder
+from service.storage_policy import allow_any_drive
 
 LOCAL_ISSUER = "http://127.0.0.1/sibambo-local-demo"   # the MCP SDK requires a URL-shaped issuer
 LOCAL_TENANT = "local"
@@ -188,8 +189,13 @@ class LocalDemo:
 
 
 def _refuse_c_drive(path: Path) -> None:
+    if allow_any_drive():
+        return
     if os.name == "nt" and path.resolve().drive.upper() == "C:":
-        raise SystemExit("run root must not be on C: (workspace storage rule)")
+        raise SystemExit(
+            "run root must not be on C: (workspace storage rule) — set SIBAMBO_ALLOW_ANY_DRIVE=1 "
+            "on a machine where this rule does not apply"
+        )
 
 
 def main(argv=None) -> int:

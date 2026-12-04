@@ -7,6 +7,8 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
+from service.storage_policy import allow_any_drive
+
 MAX_BYTES = 50 * 1024 * 1024
 SLOT = re.compile(r'[a-z][a-z0-9-]{0,31}\Z')
 SESSION = re.compile(r'[0-9a-f]{32}\Z')
@@ -25,9 +27,10 @@ class Recorder:
     def __init__(self, root, enabled=True):
         self.root, self.enabled = Path(root), enabled
         self._sessions, self._lock = {}, threading.Lock()
-        if enabled and os.name == 'nt' and self.root.resolve().drive.upper() != 'D:':
+        if enabled and not allow_any_drive() and os.name == 'nt' and self.root.resolve().drive.upper() != 'D:':
             self.enabled = False
-            print('Sibambo recorder disabled: recording root must be on D:.', file=sys.stderr)
+            print('Sibambo recorder disabled: recording root must be on D: '
+                  '(set SIBAMBO_ALLOW_ANY_DRIVE=1 to record on another drive).', file=sys.stderr)
 
     def append(self, slot, session, tool, args, ok, payload, ms, revision):
         if not self.enabled or not isinstance(slot, str) or not SLOT.fullmatch(slot) or not isinstance(session, str) or not SESSION.fullmatch(session):
