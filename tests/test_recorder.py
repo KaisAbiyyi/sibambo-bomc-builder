@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,12 +60,25 @@ class RecorderTests(unittest.TestCase):
 
     def test_non_d_windows_root_is_disabled_without_creating_files(self):
         from types import SimpleNamespace
-        with tempfile.TemporaryDirectory() as tmp, patch('service.recorder.os', SimpleNamespace(name='nt')):
+        with tempfile.TemporaryDirectory() as tmp, patch('service.recorder.os', SimpleNamespace(name='nt')), patch.dict(os.environ):
+            os.environ.pop('SIBAMBO_ALLOW_ANY_DRIVE', None)
             # On Windows use a C: path; on Linux a POSIX path has no D: drive.
-            import os
             root = Path('C:/sibambo-recorder-refused') if os.name == 'nt' else Path(tmp)
             with contextlib.redirect_stderr(io.StringIO()) as output:
                 recorder = Recorder(root, True)
                 recorder.append('codex', 'a' * 32, 'measure', {}, True, {}, 0, None)
             self.assertFalse(recorder.enabled)
             self.assertEqual(len(output.getvalue().splitlines()), 1)
+
+    def test_t_s3_override_keeps_non_d_windows_root_enabled(self):
+        from types import SimpleNamespace
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch('service.recorder.os', SimpleNamespace(name='nt')),
+            patch.dict(os.environ, {'SIBAMBO_ALLOW_ANY_DRIVE': '1'}),
+            contextlib.redirect_stderr(io.StringIO()) as output,
+        ):
+            root = Path('C:/sibambo-recorder-override') if os.name == 'nt' else Path(tmp)
+            recorder = Recorder(root, True)
+            self.assertIs(recorder.enabled, True)
+            self.assertEqual(output.getvalue(), '')
