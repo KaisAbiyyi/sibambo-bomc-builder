@@ -1,1 +1,4 @@
 service/guide/*.md text eol=lf
+
+# Guide topics are measured against byte limits; keep LF on every platform.
+service/guide/addon/*.md text eol=lf
