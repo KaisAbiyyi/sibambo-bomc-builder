@@ -41,11 +41,11 @@ class VerifierTests(unittest.IsolatedAsyncioTestCase):
 
 
 class RunnerTests(unittest.TestCase):
-    def test_default_three_named_clients_hold_exactly_read_write(self):
+    def test_default_four_named_clients_hold_exactly_read_write(self):
         d = demo()
         self.addCleanup(d.stop)
         actor = d.host.actor(ld.LOCAL_TENANT, "local-demo")
-        self.assertEqual(sorted(g.client for g in actor._grants.values()), ["claude-code", "codex", "other"])
+        self.assertEqual(sorted(g.client for g in actor._grants.values()), ["antigravity", "claude-code", "codex", "other"])
         self.assertTrue(all(g.scopes == frozenset({"read", "write"}) for g in actor._grants.values()))
         stranger = ld.principal("someone-else", "claude-code")
         with self.assertRaises(ToolFailure) as caught:

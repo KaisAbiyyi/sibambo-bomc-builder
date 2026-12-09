@@ -19,7 +19,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = {'read_guide', 'describe_scene', 'describe_element', 'query_region', 'measure',
-         'check_model', 'get_floor_plan', 'edit_model', 'model_ops', 'undo'}
+         'check_model', 'get_floor_plan', 'edit_model', 'model_ops', 'undo', 'read_brief'}
 
 
 def make_demo():
@@ -100,6 +100,30 @@ class AddonProtocolTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(missing.structured_content['error']['code'], 'NOT_FOUND')
             finally:
                 demo.stop()
+
+    async def test_read_brief_works_with_the_service_stopped(self):
+        """B-T6: official MCP client, no relay running, brief answered locally from SIBAMBO_BRIEF_ROOT."""
+        from tests.test_brief_reader import BRIEF_ID, PNG, make_brief
+        with tempfile.TemporaryDirectory() as run_root, tempfile.TemporaryDirectory() as brief_root:
+            make_brief(Path(brief_root))
+            params = StdioServerParameters(command=sys.executable, args=['-m', 'service.stdio_bridge'], cwd=str(ROOT),
+                env={**os.environ, 'PYTHONPATH': str(ROOT), 'SIBAMBO_LOCAL_RUN_ROOT': run_root, 'SIBAMBO_CLIENT_SLOT': 'codex',
+                     'SIBAMBO_BRIEF_ROOT': brief_root})
+            async with Client(params) as client:
+                tools = (await client.list_tools()).tools
+                self.assertEqual(len(tools), 11)
+                self.assertEqual({t.name for t in tools}, NAMES)
+                offline = await client.call_tool('describe_scene', {})
+                self.assertEqual(offline.structured_content['error']['code'], 'SERVICE_OFFLINE')
+                index = await client.call_tool('read_brief', {})
+                self.assertFalse(index.is_error)
+                self.assertEqual(index.structured_content['briefId'], BRIEF_ID)
+                site = await client.call_tool('read_brief', {'part': 'site'})
+                self.assertEqual(site.structured_content['document']['schemaVersion'], 'site-context-v1')
+                snap = await client.call_tool('read_brief', {'part': 'snapshot'})
+                self.assertEqual(snap.content[0].type, 'image')
+                bad = await client.call_tool('read_brief', {'part': 'secrets'})
+                self.assertEqual(bad.structured_content['error']['code'], 'INVALID_REQUEST')
 
     async def test_bad_discovery_never_connects_outside_loopback_or_reads_oversized_files(self):
         with tempfile.TemporaryDirectory() as tmp:
