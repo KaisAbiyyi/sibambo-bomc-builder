@@ -34,7 +34,7 @@ from service.storage_policy import allow_any_drive
 LOCAL_ISSUER = "http://127.0.0.1/sibambo-local-demo"   # the MCP SDK requires a URL-shaped issuer
 LOCAL_TENANT = "local"
 OWNER_SUB, OWNER_CLIENT = "local-owner", "sibambo-editor-local"
-CLIENTS = {"claude-code": "local-claude-code", "codex": "local-codex", "other": "local-other"}
+CLIENTS = {"claude-code": "local-claude-code", "codex": "local-codex", "other": "local-other", "antigravity": "local-antigravity"}
 SERVER_NAME = "sibambo_local"
 TOOLS = ("read_project", "inspect_module", "acquire_writer", "release_writer", "apply_operation",
          "operation_status", "validate_draft", "read_owner_requests")

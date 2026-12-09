@@ -57,6 +57,8 @@ ADDON_CATALOG = {
     'UNDO_NOT_AGENT': (False, 'Tell the owner: the last history entry belongs to them.', 409),
     'NOTHING_TO_UNDO': (False, 'There are no agent changes to undo.', 409),
     'INVALID_COMMAND': (False, 'Fix the command rejected by the authoring kernel.', 422),
+    'BRIEF_UNAVAILABLE': (True, 'Ask the owner to finish the SILABS onboarding and press Mulai desain, then call read_brief again.', 404),
+    'BRIEF_INVALID': (False, 'Ask the owner to reopen the brief in the onboarding app and save it again.', 422),
 }
 
 

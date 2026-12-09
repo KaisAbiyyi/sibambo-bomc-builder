@@ -5,6 +5,7 @@ You edit the owner's open Editor document. Start with `describe_scene`, then rea
 | Topic | Use it for |
 |---|---|
 | quickstart | first session: connect, build a room, verify |
+| brief | the owner's SILABS design brief: what read_brief returns and how to use it |
 | walls | wall paths, thickness, `side`, joins, materials |
 | openings | doors, windows, voids on a wall |
 | slabs | floors, ceilings, flat roofs, holes |
@@ -15,6 +16,6 @@ You edit the owner's open Editor document. Start with `describe_scene`, then rea
 | errors | every error code and what to do |
 | recipes | complete runnable builds: rooms, house, freeform |
 
-Tools: read_guide, describe_scene, describe_element, query_region, measure, check_model, get_floor_plan, edit_model, model_ops, undo.
+Tools: read_guide, read_brief, describe_scene, describe_element, query_region, measure, check_model, get_floor_plan, edit_model, model_ops, undo.
 
 `json example:<name>` blocks hold `{"tool", "args"}`; send `args` as the tool arguments. `save` and `$name` are notation only: `save` stores a value from the previous reply (for example an id) and `$name` stands for it. Never send them.

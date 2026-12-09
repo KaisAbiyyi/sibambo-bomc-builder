@@ -21,6 +21,8 @@ Failed calls return `{ok:false, error:{code, message, retryable, nextAction, det
 - EDITOR_TIMEOUT: the Editor may still finish; call `describe_scene` before repeating a write.
 - MODULE_DETACHED: the owner edited inside a managed module; ask them to Undo that edit.
 - NOT_IMPLEMENTED: this Editor build lacks the tool; do not retry.
+- BRIEF_UNAVAILABLE: no confirmed design brief yet. Ask the owner to finish the SILABS onboarding and press Mulai desain, then call read_brief again.
+- BRIEF_INVALID: the brief files are damaged or not valid. Ask the owner to reopen the brief in the onboarding app and save it again.
 - EDITOR_RENDER_FAILED: the change **was committed**. Do not repeat it; `describe_scene` and report.
 
 **Findings** (in receipts and `check_model`, not errors): ERROR must be fixed. SPACE_NOT_ENCLOSED / ROOM_SOLID_LEAK: close the walls around the space. SPACE_SEED_IN_WALL (also a write rejection): move the seed. WALL_GAP: join wall ends. WALL_BASE_MISMATCH: set `baseElevation` to the slab top named in the finding. DOOR_CLEARANCE: widen to ≥ 0.70 × 1.90 m. MODULE_NOT_EVALUABLE: a stored module is broken; recreate it. MODULE_ORPHANED (INFO): the owner removed the module's container; writes to it get NOT_FOUND, so `remove_module` or `create_module` again.
