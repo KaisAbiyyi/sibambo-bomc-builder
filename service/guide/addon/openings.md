@@ -4,7 +4,7 @@ An opening cuts a wall. Required: `elementId`, `kind:"opening"`, `hostElementId`
 
 - `along`: distance in metres **along the host wall's path from its first point** to the opening's near edge. It spans `along` … `along + width` and must lie inside one straight segment of the host path: crossing a corner is rejected (reason OPENING_ACROSS_VERTEX), running past the end too (OPENING_OUTSIDE_HOST). On a closed loop, measure from the first path point around the loop.
 - `sillHeight`: height of the opening's bottom above the wall foot (0 for doors). `sillHeight + height` must stay below the wall height (INVALID_GEOMETRY, reason OPENING_NO_HEAD).
-- `door`: `swing` is `{"hinge":"start"|"end","side":"left"|"right"}` (default start/left). A door narrower than 0.70 m or lower than 1.90 m is committed with a DOOR_CLEARANCE warning.
+- `door`: `swing` is `{"hinge":"start"|"end","side":"left"|"right"}` (default start/left). A door narrower than 0.70 m or lower than 1.90 m is committed with a DOOR_CLEARANCE warning. In 3D the leaf is always shown closed in its frame; the floor plan shows the leaf and swing arc from swing.
 - `window`: use a sill, typically 0.9 m, height 1.2 m.
 - `void`: a plain cut without a frame, for passages.
 - Add the host wall first (same call or earlier). Removing a wall that hosts openings needs `cascade:true`.
