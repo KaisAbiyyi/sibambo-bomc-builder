@@ -15,15 +15,18 @@ from service import errors
 from service.addon_tools import as_addon_result
 
 PARTS = {
-    'profile': ('occupant-profile.json', 'occupant-profile-v1'),
-    'site': ('site-context.json', 'site-context-v1'),
-    'program': ('room-program.json', 'room-program-v1'),
-    'summary': ('brief-summary.json', 'brief-summary-v1'),
+    'profile': ('occupant-profile.json', ('occupant-profile-v1',)),
+    'site': ('site-context.json', ('site-context-v1',)),
+    'program': ('room-program.json', ('room-program-v1', 'room-program-v2')),
+    'story': ('owner-story.json', ('owner-story-v1',)),
+    'summary': ('brief-summary.json', ('brief-summary-v1',)),
 }
+NARRATIVE = 'design-brief.md'
 SNAPSHOT = 'site-snapshot.png'
 BRIEF_ID = re.compile(r'^b-\d{8}-\d{6}-[0-9a-f]{4}$')
 MAX_JSON = 256 * 1024
 MAX_PNG = 2 * 1024 * 1024
+MAX_MD = 64 * 1024
 MAX_ACTIVE = 4 * 1024
 PNG_MAGIC = b'\x89PNG\r\n\x1a\n'
 SNAPSHOT_TEXT = 'Site snapshot: north up, lot outlined, road side highlighted, scale bar bottom-left.'
@@ -52,8 +55,8 @@ def _read_json(path, limit):
 
 
 def read_brief(part='index', env=os.environ):
-    if part not in PARTS and part not in ('index', 'snapshot'):
-        return _fail('INVALID_REQUEST', 'part must be one of index, profile, site, program, summary, snapshot')
+    if part not in PARTS and part not in ('index', 'narrative', 'snapshot'):
+        return _fail('INVALID_REQUEST', 'part must be one of index, narrative, profile, site, program, story, summary, snapshot')
     root_text = env.get('SIBAMBO_BRIEF_ROOT', '')
     try:
         if not root_text or not Path(root_text).is_dir():
@@ -76,12 +79,26 @@ def read_brief(part='index', env=os.environ):
             if (d / 'brief.json').is_file():
                 meta = _read_json(d / 'brief.json', MAX_JSON)
             created = meta.get('createdAt') if isinstance(meta, dict) and isinstance(meta.get('createdAt'), str) else None
-            parts = {name: ('present' if (d / file).is_file() else 'missing') for name, (file, _schema) in PARTS.items()}
+            parts = {'narrative': 'present' if (d / NARRATIVE).is_file() else 'missing'}
+            parts.update({name: ('present' if (d / file).is_file() else 'missing') for name, (file, _schemas) in PARTS.items()})
             parts['snapshot'] = 'present' if (d / SNAPSHOT).is_file() else 'missing'
             result = {'briefId': brief_id, 'createdAt': created,
                       'activatedAt': active.get('activatedAt') if isinstance(active.get('activatedAt'), str) else None,
                       'parts': parts}
             return _ok(result, json.dumps(result, ensure_ascii=False, indent=2))
+
+        if part == 'narrative':
+            path = d / NARRATIVE
+            if not path.is_file():
+                return _fail('NOT_FOUND', 'This brief has no readable text yet; ask the owner to press Mulai desain again, or read the detail parts.')
+            if path.stat().st_size > MAX_MD:
+                return _invalid('The design brief text is too large.')
+            data = path.read_bytes()
+            try:
+                text = data.decode('utf-8')
+            except UnicodeDecodeError:
+                return _invalid('The design brief text is not UTF-8.')
+            return {'ok': True, 'part': 'narrative', 'bytes': len(data), '_text': text}
 
         if part == 'snapshot':
             path = d / SNAPSHOT
@@ -94,13 +111,13 @@ def read_brief(part='index', env=os.environ):
                 return _invalid('The site snapshot is not a PNG image.')
             return {'ok': True, 'part': 'snapshot', 'mimeType': 'image/png', 'bytes': len(data), '_png': data}
 
-        file, schema = PARTS[part]
+        file, schemas = PARTS[part]
         path = d / file
         if not path.is_file():
             return _fail('NOT_FOUND', 'This part of the brief was not saved; the owner may have skipped the stage.')
         doc = _read_json(path, MAX_JSON)
-        if not isinstance(doc, dict) or doc.get('schemaVersion') != schema:
-            return _invalid(f'The {part} part is too large, not JSON, or not {schema}.')
+        if not isinstance(doc, dict) or doc.get('schemaVersion') not in schemas:
+            return _invalid(f'The {part} part is too large, not JSON, or not {" / ".join(schemas)}.')
         return _ok({'part': part, 'document': doc}, json.dumps(doc, ensure_ascii=False, indent=2))
     except OSError:
         return _invalid('Brief file could not be read.')
@@ -114,4 +131,7 @@ def brief_result(reply):
             content=[ImageContent(type='image', data=base64.b64encode(png).decode('ascii'), mime_type='image/png'),
                      TextContent(type='text', text=SNAPSHOT_TEXT)],
             structured_content=structured, is_error=False)
+    if reply.get('ok') and '_text' in reply:
+        structured = {k: v for k, v in reply.items() if k != '_text'}
+        return CallToolResult(content=[TextContent(type='text', text=reply['_text'])], structured_content=structured, is_error=False)
     return as_addon_result(reply)

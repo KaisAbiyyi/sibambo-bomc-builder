@@ -6,6 +6,7 @@ You edit the owner's open Editor document. Start with `describe_scene`, then rea
 |---|---|
 | quickstart | first session: connect, build a room, verify |
 | brief | the owner's SILABS design brief: what read_brief returns and how to use it |
+| design-process | how to turn a brief into a designed house: site, concept, elements, report |
 | walls | wall paths, thickness, `side`, joins, materials |
 | openings | doors, windows, voids on a wall |
 | slabs | floors, ceilings, flat roofs, holes |

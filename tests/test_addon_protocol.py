@@ -103,7 +103,7 @@ class AddonProtocolTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_read_brief_works_with_the_service_stopped(self):
         """B-T6: official MCP client, no relay running, brief answered locally from SIBAMBO_BRIEF_ROOT."""
-        from tests.test_brief_reader import BRIEF_ID, PNG, make_brief
+        from tests.test_brief_reader import BRIEF_ID, NARRATIVE_TEXT, PNG, make_brief
         with tempfile.TemporaryDirectory() as run_root, tempfile.TemporaryDirectory() as brief_root:
             make_brief(Path(brief_root))
             params = StdioServerParameters(command=sys.executable, args=['-m', 'service.stdio_bridge'], cwd=str(ROOT),
@@ -124,6 +124,19 @@ class AddonProtocolTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(snap.content[0].type, 'image')
                 bad = await client.call_tool('read_brief', {'part': 'secrets'})
                 self.assertEqual(bad.structured_content['error']['code'], 'INVALID_REQUEST')
+                narrative = await client.call_tool('read_brief', {'part': 'narrative'})
+                self.assertEqual(narrative.content[0].text, NARRATIVE_TEXT)
+                guide = await client.call_tool('read_guide', {'topic': 'design-process'})
+                self.assertFalse(guide.is_error)
+            # CP2: both local reads are visible to the owner, without their content.
+            logs = list((Path(run_root) / 'local-calls').glob('*.jsonl'))
+            self.assertEqual(len(logs), 1)
+            raw = logs[0].read_text(encoding='utf-8')
+            calls = [json.loads(line) for line in raw.splitlines()]
+            self.assertEqual([(c['tool'], c['args'], c['ok'], c['slot']) for c in calls[-2:]], [
+                ('read_brief', {'part': 'narrative'}, True, 'codex'), ('read_guide', {'topic': 'design-process'}, True, 'codex')])
+            self.assertEqual(calls[-2]['bytes'], len(NARRATIVE_TEXT.encode('utf-8')))
+            self.assertNotIn('langsung adem', raw)
 
     async def test_bad_discovery_never_connects_outside_loopback_or_reads_oversized_files(self):
         with tempfile.TemporaryDirectory() as tmp:
