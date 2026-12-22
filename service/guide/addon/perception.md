@@ -1,6 +1,6 @@
 # Perception (reading the model)
 
-Reads never change the document and work while the owner has paused agent writes. Every tool takes `format`: `text` (default, compact, for you), `json` (structured), and for the floor plan `summary`, `json` or `svg`. Results are capped; if you get BUDGET_EXCEEDED ask for fewer ids or a smaller `limit`/`pageSize`.
+To see a picture of the model use `render_view` (see `seeing`). Reads never change the document and work while the owner has paused agent writes. Every tool takes `format`: `text` (default, compact, for you), `json` (structured), and for the floor plan `summary`, `json` or `svg`. Results are capped; if you get BUDGET_EXCEEDED ask for fewer ids or a smaller `limit`/`pageSize`.
 
 **Ids.** Architectural element: `moduleId:elementId` (for example `house/ground:shell`). Freeform face, edge and instance ids come from write receipts (`entityIds`) and from `describe_scene`/`query_region`. Do not invent ids.
 

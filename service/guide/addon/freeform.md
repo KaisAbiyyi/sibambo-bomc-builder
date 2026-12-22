@@ -97,4 +97,4 @@ Example: a moulding with follow-me. Make a small profile face standing in the pl
 {"tool": "describe_scene", "args": {}}
 ```
 
-Other useful actions: `offset` (inset a face by `distance`), `curve` (circle, polygon or arc as loose edges), `paint`, `scale`, `erase`, `tag-create` + `tag-assign` + `tag-visibility`, `entity-info` (rename or hide an instance), `guide` lines. There is no code execution and no image output.
+Other useful actions: `offset` (inset a face by `distance`), `curve` (circle, polygon or arc as loose edges), `paint`, `scale`, `erase`, `tag-create` + `tag-assign` + `tag-visibility`, `entity-info` (rename or hide an instance), `guide` lines. Textures: see `materials`. Pictures: see `seeing`. There is no code execution.

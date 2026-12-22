@@ -10,11 +10,11 @@
 | add | `moduleId`, `element` |
 | update | `moduleId`, `elementId`, `set:{...}` merges fields; a value of `null` deletes an optional field; `kind` and `elementId` cannot change |
 | remove | `moduleId`, `elementId`, optional `cascade` |
-| set_material / remove_material | `moduleId`, `material` `{materialId, rgba:[r,g,b,a 0–255], opacity 0–1}` / `materialId` |
+| set_material / remove_material | `moduleId`, `material` `{materialId, rgba:[r,g,b,a 0–255], opacity 0–1, texture?}` / `materialId` |
 
 Module ids are 2+ lowercase segments joined by `/`, for example `house/ground`. Use one module per storey or building part. Module `transform` places the whole module (for example lifting a storey by 3 m).
 
-- **Materials** are per module. Create them with `set_material` (ids not starting `sib-`), then give elements `materialId`. Built-ins: `sib-default`, `sib-frame`, `sib-glass`, `sib-door`.
+- **Materials** are per module. Create them with `set_material` (ids not starting `sib-`), then give elements `materialId`. Built-ins: `sib-default`, `sib-frame`, `sib-glass`, `sib-door`. Textures: see `materials`.
 - **Update** one field instead of re-adding: `{"op":"update","moduleId":"m/a","elementId":"w1","set":{"height":3}}`. Arrays are replaced whole.
 - **Remove** a wall that hosts openings: `cascade:true`, or remove the openings first.
 - **baseRevision**: pass the revision from `describe_scene` or the last receipt to be sure nothing changed in between. A mismatch is STALE_REVISION: nothing is applied; read the scene and rebuild the change.
