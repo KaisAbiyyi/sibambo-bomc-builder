@@ -61,4 +61,40 @@ Example: a moulding with follow-me. Make a small profile face standing in the pl
 {"tool": "model_ops", "args": {"ops": [{"action": {"type": "follow-me", "faceId": "$profile", "edges": [{"start": [0, 0, 0], "end": [4, 0, 0]}, {"start": [4, 0, 0], "end": [4, 0, 3]}]}}]}}
 ```
 
+**Flip** is `scale` with a negative factor: `{type, selection, factors, pivot, copy}`, all required. `[-1, 1, 1]` mirrors across the plane x = pivot x; `[1, 1, -1]` mirrors world y. Factors and pivot use the model's native axes, even with `path`. `copy: true` keeps the original. Flip a whole group, component or shape: unselected geometry sharing vertices gets stretched. A zero factor returns INVALID_COMMAND with `opIndex`.
+
+```json example:flip.face
+{"tool": "model_ops", "args": {"ops": [{"command": {"kind": "CREATE_FACE_LOOP", "points": [[1, 0, 0], [4, 0, 0], [1, 0, 1]], "normal": [0, 1, 0]}}]}, "save": {"f": "result.entityIds[0]"}}
+```
+
+```json example:flip.group
+{"tool": "model_ops", "args": {"ops": [{"action": {"type": "group", "selection": [{"type": "face", "id": "$f"}], "containerKind": "group", "name": "Wedge"}}]}, "save": {"g": "result.entityIds[0]"}}
+```
+
+```json example:flip.mirror
+{"tool": "model_ops", "args": {"ops": [{"action": {"type": "scale", "selection": [{"type": "instance", "id": "$g"}], "factors": [-1, 1, 1], "pivot": [0, 0, 0], "copy": false}}]}}
+```
+
+```json example:flip.verify
+{"tool": "describe_scene", "args": {}}
+```
+
+**Rotate** in place is `transform` with `radial`, as below (all fields required; keep `delta` zero, `count` 1, `"multiply"`). About axis `y`, positive `angleDegrees` is counter-clockwise seen from above: native +x turns to −z, that is world +X to +Y. A negative angle turns clockwise.
+
+```json example:rotate.face
+{"tool": "model_ops", "args": {"ops": [{"command": {"kind": "CREATE_FACE_LOOP", "points": [[1, 0, 0], [4, 0, 0], [1, 0, 1]], "normal": [0, 1, 0]}}]}, "save": {"f": "result.entityIds[0]"}}
+```
+
+```json example:rotate.group
+{"tool": "model_ops", "args": {"ops": [{"action": {"type": "group", "selection": [{"type": "face", "id": "$f"}], "containerKind": "group", "name": "Wedge"}}]}, "save": {"g": "result.entityIds[0]"}}
+```
+
+```json example:rotate.turn
+{"tool": "model_ops", "args": {"ops": [{"action": {"type": "transform", "selection": [{"type": "instance", "id": "$g"}], "delta": [0, 0, 0], "copy": false, "count": 1, "spacing": "multiply", "radial": {"axis": "y", "pivot": [1, 0, 0], "angleDegrees": 90}}}]}}
+```
+
+```json example:rotate.verify
+{"tool": "describe_scene", "args": {}}
+```
+
 Other useful actions: `offset` (inset a face by `distance`), `curve` (circle, polygon or arc as loose edges), `paint`, `scale`, `erase`, `tag-create` + `tag-assign` + `tag-visibility`, `entity-info` (rename or hide an instance), `guide` lines. There is no code execution and no image output.
