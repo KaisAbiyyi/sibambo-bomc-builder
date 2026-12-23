@@ -19,7 +19,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = {'read_guide', 'describe_scene', 'describe_element', 'query_region', 'measure',
-         'check_model', 'get_floor_plan', 'edit_model', 'model_ops', 'undo', 'read_brief'}
+         'check_model', 'get_floor_plan', 'edit_model', 'model_ops', 'undo', 'read_brief', 'render_view'}
 
 
 def make_demo():
@@ -92,6 +92,21 @@ class AddonProtocolTests(unittest.IsolatedAsyncioTestCase):
                             ws.send_json({'type': 'agent_result', 'id': call['id'], 'ok': True, 'result': large})
                             result = await pending
                             self.assertEqual(result.structured_content['result'], large)
+                            pending = asyncio.create_task(client.call_tool('render_view', {'view': 'eye', 'position': [1, 2, 1.6], 'target': [4, 2, 1.6]}))
+                            call = await asyncio.to_thread(ws.receive_json)
+                            self.assertEqual((call['tool'], call['args']['view'], call['args']['position'], call['args']['edges']), ('render_view', 'eye', [1, 2, 1.6], True))
+                            ws.send_json({'type': 'agent_result', 'id': call['id'], 'ok': True,
+                                          'result': {'revision': 13, 'mimeType': 'image/jpeg', 'bytes': 3, 'image': 'QUJD'}})
+                            result = await pending
+                            self.assertFalse(result.is_error)
+                            self.assertEqual((result.content[0].type, result.content[0].data, result.content[0].mime_type), ('image', 'QUJD', 'image/jpeg'))
+                            self.assertEqual(result.structured_content, {'ok': True, 'revision': 13, 'mimeType': 'image/jpeg', 'bytes': 3})
+                            self.assertNotIn('QUJD', result.content[1].text)
+                            pending = asyncio.create_task(client.call_tool('render_view', {}))
+                            call = await asyncio.to_thread(ws.receive_json)
+                            ws.send_json({'type': 'agent_result', 'id': call['id'], 'ok': True, 'result': {'revision': 13}})
+                            result = await pending
+                            self.assertTrue(result.is_error)
                         (Path(tmp) / 'private/bridge-codex.json').unlink()
                         offline = await client.call_tool('describe_scene', {})
                         self.assertEqual(offline.structured_content['error']['code'], 'SERVICE_OFFLINE')
@@ -111,7 +126,7 @@ class AddonProtocolTests(unittest.IsolatedAsyncioTestCase):
                      'SIBAMBO_BRIEF_ROOT': brief_root})
             async with Client(params) as client:
                 tools = (await client.list_tools()).tools
-                self.assertEqual(len(tools), 11)
+                self.assertEqual(len(tools), 12)
                 self.assertEqual({t.name for t in tools}, NAMES)
                 offline = await client.call_tool('describe_scene', {})
                 self.assertEqual(offline.structured_content['error']['code'], 'SERVICE_OFFLINE')

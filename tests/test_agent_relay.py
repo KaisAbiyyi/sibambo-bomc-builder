@@ -72,6 +72,16 @@ class RelayTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(r['ok'] for r in await asyncio.gather(*tasks)))
         self.assertEqual(len(self.recorder.rows), 10)
 
+    async def test_a_picture_reaches_the_agent_but_never_the_recording(self):
+        image = 'QUJD' * 1000
+        task = asyncio.create_task(self.relay.call('codex', 'a' * 32, 'render_view', {'view': 'top'}))
+        await self.reply(self.socket, {'revision': 9, 'mimeType': 'image/jpeg', 'bytes': 3000, 'image': image})
+        self.assertEqual((await task)['result']['image'], image)
+        row = self.recorder.rows[-1]
+        self.assertNotIn('QUJDQUJD', repr(row))
+        self.assertRegex(row[5]['image'], r'^sha256\(base64\):[0-9a-f]{64}$')
+        self.assertEqual((row[5]['bytes'], row[7]), (3000, 9))
+
     async def test_timeout_and_late_reply_do_not_complete_the_next_request(self):
         with patch('service.agent_relay.READ_TIMEOUT', .01):
             result = await self.relay.call('codex', 'a' * 32, 'measure', {})

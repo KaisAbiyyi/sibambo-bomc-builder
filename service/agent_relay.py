@@ -14,7 +14,7 @@ from service.recorder import SLOT, SESSION
 
 READ_TIMEOUT, WRITE_TIMEOUT = 30, 120
 MAX_REQUEST, MAX_RESULT = 256 * 1024, 4 * 1024 * 1024
-READ_TOOLS = frozenset(('describe_scene', 'describe_element', 'query_region', 'measure', 'check_model'))
+READ_TOOLS = frozenset(('describe_scene', 'describe_element', 'query_region', 'measure', 'check_model', 'render_view'))
 RELAY_TOOLS = READ_TOOLS | {'get_floor_plan', 'edit_model', 'model_ops', 'undo'}
 
 
@@ -117,6 +117,9 @@ class AgentRelay:
 
     def _record(self, slot, session, tool, args, reply, ms):
         payload = reply['result'] if reply['ok'] else reply['error']
+        if isinstance(payload, dict) and isinstance(payload.get('image'), str):
+            # A recording identifies the picture; it never stores it.
+            payload = {**payload, 'image': 'sha256(base64):' + hashlib.sha256(payload['image'].encode('utf-8', 'replace')).hexdigest()}
         revision = payload.get('revision') if isinstance(payload, dict) else None
         self.recorder.append(slot, session, tool, args, reply['ok'], payload, ms, revision)
 

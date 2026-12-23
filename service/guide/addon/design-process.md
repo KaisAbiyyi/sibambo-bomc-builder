@@ -51,13 +51,14 @@ Model the moves, not only walls and one roof. Use architectural elements for the
 - canopies, overhangs, screens and sun shades;
 - changes in roof height, a clerestory band or a skylight;
 - terrace and floor level changes, the drying area;
-- colours by material, so that wall, roof, wood, glass and planting are easy to tell apart.
+- colours and textures by material (see `materials`), so that wall, roof, wood, glass and planting are easy to tell apart.
 
 **Every element must trace to a move.** If you cannot say which goal it serves, leave it out.
 
 ## 6 · Check and report
 
 - Run `check_model` and fix every ERROR. Look at `get_floor_plan` for each floor and compare it with the program: rooms, counts, exact sizes, doors.
+- Look at the house with `render_view` (see `seeing`): from the street at eye level, from above, all four sides and one interior. Fix what looks wrong and look again.
 - Compare the model with the goals from step 1. If a goal has no visible answer in the model, add or change a move before you finish.
 - Finish with a table for the owner: **goal -> design move -> where in the model**.
 - List the assumptions you used, the brief items you could not meet and why, and what a licensed professional must check (structure, building rules, soil, disaster risk).
